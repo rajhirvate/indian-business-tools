@@ -35,9 +35,11 @@ const faqs = [
   },
 ];
 
+const trusts = ["No signup", "No watermark", "Data stays in your browser", "Free PDF, Excel and Word"];
+
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
+    <main>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -53,69 +55,64 @@ export default function HomePage() {
         }}
       />
       <JsonLd data={faqLd(faqs)} />
-      <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Free salary slip maker</h1>
-      <p className="mt-3 max-w-2xl text-lg leading-7 text-muted">
-        An Indian salary slip, with your logo and net pay in words. Download PDF, Word or Excel. No signup, no
-        watermark, and the numbers stay in this browser.
-      </p>
-      <SalarySlipMaker />
-      <section className="mt-12 max-w-3xl">
-        <h2 className="text-2xl font-semibold">How it works</h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-[17px] leading-7">
-          <li>Replace the example with your company, the employee and this month's pay.</li>
-          <li>Read the gross, the deductions and the net pay in words. Edit anything that does not match your books.</li>
-          <li>Tick the confirmation and download. Issue the slip only if you are allowed to.</li>
+      <section className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:pt-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">For Indian payroll</p>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-[2.75rem] sm:leading-tight">
+          Free salary slip maker
+        </h1>
+        <p className="mt-3 max-w-xl text-lg leading-7 text-muted">
+          A clean payslip with your logo and net pay in words. Download PDF, Word or Excel. No account, and the numbers
+          never leave this browser.
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {trusts.map((item) => (
+            <li key={item} className="rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-ink">
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6">
+          <SalarySlipMaker />
+        </div>
+        <ol className="mt-8 grid gap-3 text-sm sm:grid-cols-3">
+          <li className="rounded-2xl border border-line bg-white px-4 py-3">
+            <span className="font-semibold text-accent">1.</span> Enter the company and the employee.
+          </li>
+          <li className="rounded-2xl border border-line bg-white px-4 py-3">
+            <span className="font-semibold text-accent">2.</span> Check earnings, deductions and the words.
+          </li>
+          <li className="rounded-2xl border border-line bg-white px-4 py-3">
+            <span className="font-semibold text-accent">3.</span> Confirm, then download the file.
+          </li>
         </ol>
       </section>
-      <PaidTierCard />
-      <section className="mt-10 max-w-3xl">
-        <h2 className="text-2xl font-semibold">Formats</h2>
-        <ul className="mt-3 space-y-2 text-[17px]">
-          <li>
-            <Link className="text-navy underline" href="/salary-slip-format">
-              Salary slip format
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/salary-slip-format-in-excel">
-              Salary slip format in Excel, with formulas
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/salary-slip-format-word">
-              Word format
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/salary-slip-format-pdf">
-              PDF format
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/basic-payslip-format">
-              Basic payslip
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/salary-slip-format-in-india">
-              What an Indian salary slip should show
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/how-to-make-a-salary-slip">
-              How to make a salary slip
-            </Link>
-          </li>
-          <li>
-            <Link className="text-navy underline" href="/gst-calculator">
-              GST calculator
-            </Link>
-          </li>
-        </ul>
+      <section className="mx-auto max-w-6xl px-4">
+        <div className="max-w-prose">
+          <PaidTierCard />
+          <h2 className="mt-12 text-2xl font-semibold tracking-tight">Formats</h2>
+          <ul className="mt-4 grid gap-2 text-[17px] sm:grid-cols-2">
+            <FormatLink href="/salary-slip-format">Salary slip format</FormatLink>
+            <FormatLink href="/salary-slip-format-in-excel">Excel, with formulas</FormatLink>
+            <FormatLink href="/salary-slip-format-word">Word format</FormatLink>
+            <FormatLink href="/salary-slip-format-pdf">PDF format</FormatLink>
+            <FormatLink href="/basic-payslip-format">Basic payslip</FormatLink>
+            <FormatLink href="/salary-slip-format-in-india">What an Indian slip should show</FormatLink>
+            <FormatLink href="/how-to-make-a-salary-slip">How to make one</FormatLink>
+            <FormatLink href="/gst-calculator">GST calculator</FormatLink>
+          </ul>
+          <FaqList items={faqs} />
+        </div>
       </section>
-      <div className="max-w-3xl">
-        <FaqList items={faqs} />
-      </div>
     </main>
+  );
+}
+
+function FormatLink({ href, children }: { href: string; children: string }) {
+  return (
+    <li>
+      <Link href={href} className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
+        {children}
+      </Link>
+    </li>
   );
 }

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ComponentGuide } from "@/components/ComponentGuide";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { pageMeta } from "@/lib/seo";
 
 const crumbs = [
@@ -38,16 +38,16 @@ export const metadata = pageMeta(
 
 export default function IndiaFormatPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Salary slip format in India</h1>
-      <p className="mt-3 text-lg leading-7 text-muted">
-        What to show on a 2026 slip, in plain language. Last reviewed December 2026. Verify the deduction against the
-        official circular before you pay it.
-      </p>
-      <article className="mt-6 space-y-3 text-[17px] leading-7">
+      <PageHero
+        crumbs={crumbs}
+        title="Salary slip format in India"
+        lede="What to show on a 2026 slip, in plain language. Last reviewed December 2026. Verify the deduction against the official circular before you pay it."
+      />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <article className="space-y-3 text-[17px] leading-7">
         <p>
           A salary slip is the monthly record of pay. People use it for a home loan, a visa, and the income-tax
           return. It should match the amount that left the company's bank account.
@@ -94,6 +94,7 @@ export default function IndiaFormatPage() {
       </article>
       <MakerCta>Make a salary slip</MakerCta>
       <FaqList items={faqs} />
+      </div>
     </main>
   );
 }

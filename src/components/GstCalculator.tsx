@@ -4,8 +4,7 @@ import { useMemo, useState } from "react";
 import { GST_RATES, gstSummaryText, summariseGst, type GstLineInput, type GstMode, type GstSupply } from "@/lib/gst";
 import { formatInr } from "@/lib/money";
 
-const inputClass =
-  "mt-1 h-12 w-full rounded-lg border border-[#cfcabc] bg-white px-3 text-base text-ink outline-none focus:border-navy";
+const inputClass = "field";
 
 export function GstCalculator() {
   const [mode, setMode] = useState<GstMode>("add");
@@ -31,16 +30,16 @@ export function GstCalculator() {
   }
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,380px)]">
-      <form className="no-print space-y-4 rounded-xl border border-line bg-white p-4" onSubmit={(event) => event.preventDefault()}>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+      <form className="no-print space-y-4 rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5" onSubmit={(event) => event.preventDefault()}>
         <fieldset>
           <legend className="text-sm font-semibold">What do you have?</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <label className="flex items-start gap-2 rounded-lg border border-line p-3 text-sm">
+            <label className="flex items-start gap-2 rounded-xl border border-line bg-paper/60 p-3 text-sm">
               <input type="radio" name="gst-mode" checked={mode === "add"} onChange={() => setMode("add")} />
               <span>Amount is before GST. Add tax.</span>
             </label>
-            <label className="flex items-start gap-2 rounded-lg border border-line p-3 text-sm">
+            <label className="flex items-start gap-2 rounded-xl border border-line bg-paper/60 p-3 text-sm">
               <input type="radio" name="gst-mode" checked={mode === "remove"} onChange={() => setMode("remove")} />
               <span>Amount already includes GST. Remove it.</span>
             </label>
@@ -62,7 +61,7 @@ export function GstCalculator() {
           {lines.map((line, index) => {
             const known = (GST_RATES as readonly number[]).includes(line.rate);
             return (
-              <fieldset key={line.id} className="rounded-lg border border-line p-3">
+              <fieldset key={line.id} className="rounded-2xl border border-line bg-paper/40 p-3">
                 <legend className="px-1 text-sm font-semibold">Line {index + 1}</legend>
                 <label className="mt-2 block text-sm font-medium">
                   Description
@@ -136,7 +135,7 @@ export function GstCalculator() {
         </div>
         <button
           type="button"
-          className="text-sm font-semibold text-navy underline"
+          className="text-sm font-semibold text-accent"
           onClick={() =>
             setLines((current) => [
               ...current,
@@ -148,8 +147,9 @@ export function GstCalculator() {
         </button>
       </form>
 
-      <aside className="rounded-xl border border-line bg-white p-4 lg:sticky lg:top-4" aria-live="polite">
-        <h2 className="text-lg font-semibold">Summary</h2>
+      <aside className="rounded-2xl border border-line bg-white p-5 shadow-slip lg:sticky lg:top-20" aria-live="polite">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Invoice</p>
+        <h2 className="mt-1 text-lg font-semibold">Summary</h2>
         <dl className="mt-3 space-y-2 text-sm">
           <Row term="Taxable value" value={summary.taxable} testId="gst-taxable" />
           <Row term="GST" value={summary.gst} testId="gst-tax" />
@@ -169,10 +169,10 @@ export function GstCalculator() {
           {summary.words}
         </p>
         <div className="no-print mt-4 flex flex-wrap gap-2">
-          <button type="button" className="h-12 rounded-lg bg-navy px-4 font-semibold text-white" onClick={() => void copySummary()}>
+          <button type="button" className="h-12 rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accentdark" onClick={() => void copySummary()}>
             Copy summary
           </button>
-          <button type="button" className="h-12 rounded-lg border border-navy px-4 font-semibold text-navy" onClick={() => window.print()}>
+          <button type="button" className="h-12 rounded-xl border border-accent px-4 font-semibold text-accent" onClick={() => window.print()}>
             Print
           </button>
         </div>
@@ -189,7 +189,7 @@ function Row({ term, value, testId, strong }: { term: string; value: number; tes
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-muted">{term}</dt>
-      <dd className={`tabular-nums ${strong ? "text-base font-semibold text-navy" : ""}`} data-testid={testId}>
+      <dd className={`tabular-nums ${strong ? "text-base font-semibold text-accent" : "font-medium"}`} data-testid={testId}>
         ₹ {formatInr(value)}
       </dd>
     </div>

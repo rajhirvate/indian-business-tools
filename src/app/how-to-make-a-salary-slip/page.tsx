@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FaqList } from "@/components/FaqList";
+import { PageHero } from "@/components/PageHero";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
 import { siteConfig } from "@/lib/site";
@@ -57,7 +57,7 @@ export const metadata = pageMeta(
 
 export default function HowToPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
       <JsonLd
@@ -77,12 +77,13 @@ export default function HowToPage() {
           })),
         }}
       />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">How to make a salary slip</h1>
-      <p className="mt-3 text-lg leading-7 text-muted">
-        Start from the payroll register, not from a guess. Six steps.
-      </p>
-      <ol className="mt-6 space-y-5">
+      <PageHero
+        crumbs={crumbs}
+        title="How to make a salary slip"
+        lede="Start from the payroll register, not from a guess. Six steps."
+      />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <ol className="space-y-5">
         {steps.map((step, index) => (
           <li key={step.name} id={`step-${index + 1}`} className="text-[17px] leading-7">
             <h2 className="text-xl font-semibold">
@@ -94,17 +95,18 @@ export default function HowToPage() {
       </ol>
       <p className="mt-6 text-[17px] leading-7">
         The formulas, if you would rather work in a sheet, are written out on the{" "}
-        <Link className="text-navy underline" href="/salary-slip-format-in-excel">
+        <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/salary-slip-format-in-excel">
           Excel format
         </Link>{" "}
         page. What each component means is on the{" "}
-        <Link className="text-navy underline" href="/salary-slip-format-in-india">
+        <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/salary-slip-format-in-india">
           India format
         </Link>{" "}
         page.
       </p>
       <MakerCta>Open the salary slip maker</MakerCta>
       <FaqList items={faqs} />
+      </div>
     </main>
   );
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FaqList } from "@/components/FaqList";
 import { GstCalculator } from "@/components/GstCalculator";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
+import { PageHero } from "@/components/PageHero";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -38,7 +38,7 @@ export const metadata = pageMeta(
 
 export default function GstPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
       <JsonLd
@@ -54,14 +54,14 @@ export default function GstPage() {
           inLanguage: "en-IN",
         }}
       />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">GST calculator</h1>
-      <p className="mt-3 max-w-3xl text-lg leading-7 text-muted">
-        Add GST to a taxable value, or pull it back out of a price that already includes tax. Intra-state supplies
-        split into CGST and SGST. Inter-state supplies are IGST. Several lines, one total, in words.
-      </p>
+      <PageHero
+        crumbs={crumbs}
+        title="GST calculator"
+        lede="Add GST to a taxable value, or pull it back out of a price that already includes tax. Intra-state supplies split into CGST and SGST. Inter-state supplies are IGST."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-8">
       <GstCalculator />
-      <article className="mt-12 max-w-3xl space-y-3 text-[17px] leading-7">
+      <article className="mt-12 max-w-prose space-y-3 text-[17px] leading-7">
         <h2 className="text-2xl font-semibold">How the tax is worked out</h2>
         <p>
           GST is a percentage of the taxable value. If you are charging it, multiply. ₹10,000 at 18% is ₹1,800 of tax
@@ -80,14 +80,15 @@ export default function GstPage() {
         </p>
         <p>
           Salary is not a GST invoice. For a payslip, go back to the{" "}
-          <Link className="text-navy underline" href="/">
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/">
             salary slip maker
           </Link>
           .
         </p>
       </article>
-      <div className="max-w-3xl">
+      <div className="max-w-prose">
         <FaqList items={faqs} />
+      </div>
       </div>
     </main>
   );

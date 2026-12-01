@@ -1,5 +1,5 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
+import { PageHero } from "@/components/PageHero";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -16,11 +16,11 @@ export const metadata = pageMeta(
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Privacy</h1>
-      <article className="mt-4 space-y-3 text-[17px] leading-7">
+      <PageHero crumbs={crumbs} title="Privacy" lede="What you type stays in the browser. There is no account and no analytics." />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <article className="space-y-3 text-[17px] leading-7">
         <p>
           What you type into the salary slip or the GST calculator never leaves your browser. There is no account, no
           database, and no server that receives the company name, the PAN, the UAN, the bank account or the amounts.
@@ -43,6 +43,7 @@ export default function PrivacyPage() {
           chosen: {siteConfig.contactEmail}.
         </p>
       </article>
+      </div>
     </main>
   );
 }

@@ -4,12 +4,16 @@
 
 :root {
   color-scheme: light;
+  --ink: #12202b;
+  --accent: #0d5c48;
+  --line: #e4ddd2;
 }
 
 body {
-  background: #f6f5f2;
-  color: #1c1917;
-  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", "Liberation Sans", sans-serif;
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(13, 92, 72, 0.08), transparent 60%),
+    #f3f1eb;
+  color: var(--ink);
 }
 
 summary {
@@ -20,14 +24,90 @@ summary::-webkit-details-marker {
   display: none;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+.field {
+  margin-top: 0.35rem;
+  height: 3rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0 0.85rem;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+textarea.field {
+  height: auto;
+  min-height: 6rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(13, 92, 72, 0.16);
+  outline: none;
+}
+
 a:focus-visible,
 button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #0b3a82;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.preview-sheet > .preview-sheet-body {
+  display: none;
+}
+
+.preview-sheet[open] > .preview-sheet-body {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .preview-sheet > summary {
+    display: none;
+  }
+
+  .preview-sheet > .preview-sheet-body {
+    display: block !important;
+  }
+}
+
+.sheet-table th,
+.sheet-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sheet-table th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4e5b66;
+}
+
+.sheet-table td.num,
+.sheet-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 @media print {

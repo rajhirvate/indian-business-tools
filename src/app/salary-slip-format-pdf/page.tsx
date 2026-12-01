@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DownloadCard } from "@/components/DownloadCard";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { SlipPreview } from "@/components/SlipPreview";
 import { exampleSlipView } from "@/lib/sample";
 import { pageMeta } from "@/lib/seo";
@@ -35,22 +36,18 @@ export const metadata = pageMeta(
 
 export default function PdfFormatPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Salary slip format PDF</h1>
-      <p className="mt-3 text-lg leading-7 text-muted">
-        A one-page A4 slip. The sample below is the March 2026 example. Download it as a PDF, or generate your own
-        without a watermark.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a className="inline-flex h-12 items-center rounded-lg bg-navy px-4 font-semibold text-white" href="/downloads/salary-slip-sample.pdf" download>
-          Download sample PDF
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-blank.pdf" download>
-          Download blank PDF
-        </a>
+      <PageHero
+        crumbs={crumbs}
+        title="Salary slip format PDF"
+        lede="A one-page A4 slip. The sample below is the March 2026 example. Download it, or generate your own without a watermark."
+      />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <DownloadCard href="/downloads/salary-slip-sample.pdf" ext="PDF" title="Sample PDF" note="Filled March 2026 example" />
+        <DownloadCard href="/downloads/salary-slip-blank.pdf" ext="PDF" title="Blank PDF" note="Labels and lines, no amounts" />
       </div>
       <div className="mt-6">
         <SlipPreview slip={exampleSlipView()} />
@@ -70,6 +67,7 @@ export default function PdfFormatPage() {
       </article>
       <MakerCta>Generate your salary slip</MakerCta>
       <FaqList items={faqs} />
+      </div>
     </main>
   );
 }

@@ -1,5 +1,5 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
+import { PageHero } from "@/components/PageHero";
 import { MakerCta } from "@/components/MakerCta";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
@@ -17,11 +17,11 @@ export const metadata = pageMeta(
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">About {siteConfig.name}</h1>
-      <article className="mt-4 space-y-3 text-[17px] leading-7">
+      <PageHero crumbs={crumbs} title={`About ${siteConfig.name}`} lede="A free desk for one salary slip, or one GST total, without a payroll product." />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <article className="space-y-3 text-[17px] leading-7">
         <p>
           {siteConfig.name} is a small set of free tools for Indian businesses that need a salary slip or a GST total
           without opening a payroll product. There is no account. The arithmetic runs in your browser.
@@ -37,6 +37,7 @@ export default function AboutPage() {
         <p>The name and the web address live in one config file, so they can be changed when a domain is chosen.</p>
       </article>
       <MakerCta>Make a salary slip</MakerCta>
+      </div>
     </main>
   );
 }
