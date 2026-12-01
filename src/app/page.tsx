@@ -56,24 +56,27 @@ export default function HomePage() {
       />
       <JsonLd data={faqLd(faqs)} />
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-6 sm:pt-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">For Indian payroll</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-[2.75rem] sm:leading-tight">
-          Free salary slip maker
-        </h1>
-        <p className="mt-3 max-w-xl text-lg leading-7 text-muted">
-          A clean payslip with your logo and net pay in words. Download PDF, Word or Excel. No account, and the numbers
-          never leave this browser.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {trusts.map((item) => (
-            <li key={item} className="rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-ink">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6">
-          <SalarySlipMaker />
-        </div>
+        <SalarySlipMaker
+          intro={
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">For Indian payroll</p>
+              <h1 className="mt-2 text-4xl font-semibold tracking-tight text-ink sm:text-[2.75rem] sm:leading-tight">
+                Free salary slip maker
+              </h1>
+              <p className="mt-3 max-w-xl text-lg leading-7 text-muted">
+                A clean payslip with your logo and net pay in words. Download PDF, Word or Excel. No account, and the
+                numbers never leave this browser.
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {trusts.map((item) => (
+                  <li key={item} className="rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-ink">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          }
+        />
         <ol className="mt-8 grid gap-3 text-sm sm:grid-cols-3">
           <li className="rounded-2xl border border-line bg-white px-4 py-3">
             <span className="font-semibold text-accent">1.</span> Enter the company and the employee.

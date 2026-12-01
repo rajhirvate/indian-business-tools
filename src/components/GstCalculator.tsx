@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { GST_RATES, gstSummaryText, summariseGst, type GstLineInput, type GstMode, type GstSupply } from "@/lib/gst";
 import { formatInr } from "@/lib/money";
 
 const inputClass = "field";
 
-export function GstCalculator() {
+export function GstCalculator({ intro }: { intro?: ReactNode }) {
   const [mode, setMode] = useState<GstMode>("add");
   const [supply, setSupply] = useState<GstSupply>("intra");
   const [lines, setLines] = useState<GstLineInput[]>([
@@ -30,7 +30,9 @@ export function GstCalculator() {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
+      <div className="min-w-0 space-y-6">
+      {intro}
       <form className="no-print space-y-4 rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5" onSubmit={(event) => event.preventDefault()}>
         <fieldset>
           <legend className="text-sm font-semibold">What do you have?</legend>
@@ -143,11 +145,12 @@ export function GstCalculator() {
             ])
           }
         >
-          Add a line
-        </button>
+        Add a line
+      </button>
       </form>
+      </div>
 
-      <aside className="rounded-2xl border border-line bg-white p-5 shadow-slip lg:sticky lg:top-20" aria-live="polite">
+      <aside className="self-start rounded-2xl border border-line bg-white p-5 shadow-slip lg:sticky lg:top-20" aria-live="polite">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Invoice</p>
         <h2 className="mt-1 text-lg font-semibold">Summary</h2>
         <dl className="mt-3 space-y-2 text-sm">

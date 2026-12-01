@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type InputHTMLAttributes } from "react";
+import { useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { SlipPreview } from "@/components/SlipPreview";
 import { formatInr } from "@/lib/money";
 import { exampleSlip } from "@/lib/sample";
@@ -16,12 +16,14 @@ import {
 
 const inputClass = "field";
 
-export function SalarySlipMaker() {
+export function SalarySlipMaker({ intro }: { intro?: ReactNode }) {
   const [slip, setSlip] = useState<SalaryInput>(exampleSlip);
   const [authorised, setAuthorised] = useState(false);
   const [busy, setBusy] = useState<"pdf" | "xlsx" | "docx" | null>(null);
   const [error, setError] = useState("");
   const [fileNote, setFileNote] = useState("");
+  const [logoName, setLogoName] = useState("");
+  const [signatureName, setSignatureName] = useState("");
   const view = useMemo(() => presentSlip(slip), [slip]);
   const dayWarning = attendanceWarning(slip.workingDays, slip.daysPaid, slip.lopDays);
   const ptSuggestion =
@@ -63,18 +65,19 @@ export function SalarySlipMaker() {
   }
 
   async function onImage(file: File | undefined, field: "logoDataUrl" | "signatureDataUrl") {
-    if (!file) return;
+    if (!file) return false;
     if (!/^image\/(png|jpeg)$/.test(file.type)) {
       setFileNote("Use a PNG or JPEG.");
-      return;
+      return false;
     }
     if (file.size > 1024 * 1024) {
       setFileNote("Use an image under 1 MB.");
-      return;
+      return false;
     }
     const dataUrl = await readFile(file);
     setFileNote("");
     patch({ [field]: dataUrl });
+    return true;
   }
 
   return (
@@ -86,12 +89,24 @@ export function SalarySlipMaker() {
         void download("pdf");
       }}
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-accent">Sample figures</span>
-        <p className="text-sm text-muted">Replace them with your payroll. Nothing is saved or uploaded.</p>
-      </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
-        <div className="order-2 min-w-0 space-y-5 lg:order-1">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
+        <div className="min-w-0 space-y-5">
+          {intro}
+          <div className="lg:hidden">
+            <details className="rounded-2xl border border-line bg-white shadow-card">
+              <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-semibold">
+                <span>Preview slip</span>
+                <span className="tabular-nums text-accent">₹ {formatInr(view.net)}</span>
+              </summary>
+              <div className="border-t border-line p-3">
+                <SlipPreview slip={view} />
+              </div>
+            </details>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-accent">Sample figures</span>
+            <p className="text-sm text-muted">Replace them with your payroll. Nothing is saved or uploaded.</p>
+          </div>
           <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
             <legend className="px-1 text-base font-semibold">
               <Step n="1" /> Company
@@ -112,21 +127,21 @@ export function SalarySlipMaker() {
                 onChange={(event) => patch({ companyAddress: event.target.value })}
               />
             </label>
-            <label className="mt-3 block text-sm font-medium">
-              Logo (PNG or JPEG)
-              <input
-                className="mt-1 block w-full text-base"
-                type="file"
-                accept="image/png,image/jpeg"
-                aria-label="Company logo"
-                onChange={(event) => void onImage(event.target.files?.[0], "logoDataUrl")}
-              />
-            </label>
-            {slip.logoDataUrl ? (
-              <button type="button" className="mt-2 text-sm text-navy underline" onClick={() => patch({ logoDataUrl: null })}>
-                Remove logo
-              </button>
-            ) : null}
+            <ImageDrop
+              title="Upload logo"
+              hint="PNG or JPG, under 1 MB"
+              inputLabel="Company logo"
+              fileName={logoName}
+              onFile={(file) => {
+                void onImage(file, "logoDataUrl").then((ok) => {
+                  if (ok && file) setLogoName(file.name);
+                });
+              }}
+              onClear={() => {
+                setLogoName("");
+                patch({ logoDataUrl: null });
+              }}
+            />
             {fileNote ? <p className="mt-2 text-sm text-amber-900">{fileNote}</p> : null}
           </fieldset>
 
@@ -376,16 +391,21 @@ export function SalarySlipMaker() {
                 onChange={(signatoryTitle) => patch({ signatoryTitle })}
               />
             </div>
-            <label className="mt-3 block text-sm font-medium">
-              Signature (PNG or JPEG, optional)
-              <input
-                className="mt-1 block w-full text-base"
-                type="file"
-                accept="image/png,image/jpeg"
-                aria-label="Signatory signature"
-                onChange={(event) => void onImage(event.target.files?.[0], "signatureDataUrl")}
-              />
-            </label>
+            <ImageDrop
+              title="Upload signature"
+              hint="PNG or JPG, optional, under 1 MB"
+              inputLabel="Signatory signature"
+              fileName={signatureName}
+              onFile={(file) => {
+                void onImage(file, "signatureDataUrl").then((ok) => {
+                  if (ok && file) setSignatureName(file.name);
+                });
+              }}
+              onClear={() => {
+                setSignatureName("");
+                patch({ signatureDataUrl: null });
+              }}
+            />
           </details>
 
           <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
@@ -459,18 +479,7 @@ export function SalarySlipMaker() {
           </div>
         </div>
 
-        <div className="order-1 min-w-0 lg:hidden">
-          <details className="rounded-2xl border border-line bg-white shadow-card">
-            <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-semibold">
-              <span>Preview slip</span>
-              <span className="tabular-nums text-accent">₹ {formatInr(view.net)}</span>
-            </summary>
-            <div className="border-t border-line p-3">
-              <SlipPreview slip={view} />
-            </div>
-          </details>
-        </div>
-        <div className="hidden min-w-0 lg:sticky lg:top-20 lg:order-2 lg:block">
+        <div className="hidden min-w-0 self-start lg:sticky lg:top-20 lg:block">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Live payslip</p>
           <SlipPreview slip={view} />
         </div>
@@ -519,6 +528,75 @@ function NumberField({
         onChange={(event) => onChange(event.target.value === "" ? 0 : Number(event.target.value))}
       />
     </label>
+  );
+}
+
+function ImageDrop({
+  title,
+  hint,
+  inputLabel,
+  fileName,
+  onFile,
+  onClear,
+}: {
+  title: string;
+  hint: string;
+  inputLabel: string;
+  fileName: string;
+  onFile: (file: File | undefined) => void;
+  onClear: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div
+      className="mt-4"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        onFile(event.dataTransfer.files?.[0]);
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg"
+        tabIndex={-1}
+        aria-label={inputLabel}
+        className="sr-only"
+        onChange={(event) => onFile(event.target.files?.[0])}
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-accent/40 bg-tint/50 px-4 py-3 text-left hover:border-accent"
+      >
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-accent">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 12.5V4.5M9 4.5 6.2 7.3M9 4.5l2.8 2.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.5 12.5v1.2A1.3 1.3 0 0 0 4.8 15h8.4a1.3 1.3 0 0 0 1.3-1.3v-1.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span>
+          <span className="block text-sm font-semibold text-ink">{title}</span>
+          <span className="block text-xs text-muted">{hint}</span>
+        </span>
+      </button>
+      {fileName ? (
+        <p className="mt-2 flex items-center justify-between gap-3 text-sm">
+          <span className="min-w-0 truncate text-ink">{fileName}</span>
+          <button
+            type="button"
+            className="shrink-0 font-semibold text-accent"
+            onClick={() => {
+              if (inputRef.current) inputRef.current.value = "";
+              onClear();
+            }}
+          >
+            Remove
+          </button>
+        </p>
+      ) : null}
+    </div>
   );
 }
 

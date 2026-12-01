@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FaqList } from "@/components/FaqList";
 import { GstCalculator } from "@/components/GstCalculator";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
-import { PageHero } from "@/components/PageHero";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -54,13 +54,23 @@ export default function GstPage() {
           inLanguage: "en-IN",
         }}
       />
-      <PageHero
-        crumbs={crumbs}
-        title="GST calculator"
-        lede="Add GST to a taxable value, or pull it back out of a price that already includes tax. Intra-state supplies split into CGST and SGST. Inter-state supplies are IGST."
+      <div className="mx-auto max-w-6xl px-4 pb-8 pt-6">
+      <Breadcrumbs items={crumbs} />
+      <div className="mt-4">
+      <GstCalculator
+        intro={
+          <header>
+            <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-[2.75rem] sm:leading-tight">
+              GST calculator
+            </h1>
+            <p className="mt-3 max-w-xl text-lg leading-7 text-muted">
+              Add GST to a taxable value, or pull it back out of a price that already includes tax. Intra-state
+              supplies split into CGST and SGST. Inter-state supplies are IGST.
+            </p>
+          </header>
+        }
       />
-      <div className="mx-auto max-w-6xl px-4 py-8">
-      <GstCalculator />
+      </div>
       <article className="mt-12 max-w-prose space-y-3 text-[17px] leading-7">
         <h2 className="text-2xl font-semibold">How the tax is worked out</h2>
         <p>
