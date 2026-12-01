@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ComponentGuide } from "@/components/ComponentGuide";
+import { DownloadCard } from "@/components/DownloadCard";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { PaidTierCard } from "@/components/PaidTierCard";
 import { SalarySlipMaker } from "@/components/SalarySlipMaker";
 import { pageMeta } from "@/lib/seo";
@@ -40,28 +41,24 @@ export const metadata = pageMeta(
 
 export default function SalarySlipFormatPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Salary slip format</h1>
-      <p className="mt-3 max-w-3xl text-lg leading-7 text-muted">
-        One month of pay, on one page: who paid it, who received it, what was added, what was deducted, and the net in
-        words. Fill the sample below, or take the file and edit it.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a className="inline-flex h-12 items-center rounded-lg bg-navy px-4 font-semibold text-white" href="/downloads/salary-slip-format-india.xlsx" download>
-          Excel with formulas
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-format.docx" download>
-          Word
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-sample.pdf" download>
-          Sample PDF
-        </a>
+      <PageHero
+        crumbs={crumbs}
+        title="Salary slip format"
+        lede="One month of pay, on one page: who paid it, who received it, what was added, what was deducted, and the net in words."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <DownloadCard href="/downloads/salary-slip-format-india.xlsx" ext="XLSX" title="Excel with formulas" note="Totals and words update when you edit" />
+        <DownloadCard href="/downloads/salary-slip-format.docx" ext="DOCX" title="Word" note="Edit the layout and add a logo" />
+        <DownloadCard href="/downloads/salary-slip-sample.pdf" ext="PDF" title="Sample PDF" note="March 2026 example, no watermark" />
       </div>
+      <div className="mt-8">
       <SalarySlipMaker />
-      <article className="mt-12 max-w-3xl text-[17px] leading-7">
+      </div>
+      <article className="mt-12 max-w-prose text-[17px] leading-7">
         <h2 className="text-2xl font-semibold">The layout</h2>
         <p className="mt-3">
           Put the company name, address and logo at the top, then the month. The employee block needs the name, the
@@ -74,7 +71,7 @@ export default function SalarySlipFormatPage() {
           person who is authorised to sign.
         </p>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="sheet-table w-full text-sm">
             <caption className="mb-2 text-left text-base font-semibold">A private-sector sample for March 2026</caption>
             <thead>
               <tr className="border-b border-line">
@@ -141,15 +138,15 @@ export default function SalarySlipFormatPage() {
         </ul>
         <p className="mt-4">
           The same files, with more detail on the formulas, are on the{" "}
-          <Link className="text-navy underline" href="/salary-slip-format-in-excel">
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/salary-slip-format-in-excel">
             Excel format
           </Link>{" "}
           page and the{" "}
-          <Link className="text-navy underline" href="/basic-payslip-format">
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/basic-payslip-format">
             basic payslip
           </Link>{" "}
           page. For a tax invoice, use the{" "}
-          <Link className="text-navy underline" href="/gst-calculator">
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/gst-calculator">
             GST calculator
           </Link>
           .
@@ -158,6 +155,7 @@ export default function SalarySlipFormatPage() {
         <FaqList items={faqs} />
         <PaidTierCard />
       </article>
+      </div>
     </main>
   );
 }

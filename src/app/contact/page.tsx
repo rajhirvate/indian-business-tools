@@ -1,5 +1,5 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
+import { PageHero } from "@/components/PageHero";
 import { siteConfig } from "@/lib/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -16,14 +16,14 @@ export const metadata = pageMeta(
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight">Contact</h1>
-      <article className="mt-4 space-y-3 text-[17px] leading-7">
+      <PageHero crumbs={crumbs} title="Contact" lede="The address below is a placeholder until a domain is chosen. Do not send payroll data." />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <article className="space-y-3 text-[17px] leading-7">
         <p>
           Email{" "}
-          <a className="text-navy underline" href={`mailto:${siteConfig.contactEmail}`}>
+          <a className="text-accent underline decoration-accent/30 underline-offset-4" href={`mailto:${siteConfig.contactEmail}`}>
             {siteConfig.contactEmail}
           </a>
           .
@@ -33,6 +33,7 @@ export default function ContactPage() {
           data, PAN numbers or bank accounts to it. The tools do not need them on a server.
         </p>
       </article>
+      </div>
     </main>
   );
 }

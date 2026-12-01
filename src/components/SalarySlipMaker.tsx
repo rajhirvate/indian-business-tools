@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { SlipPreview } from "@/components/SlipPreview";
 import { formatInr } from "@/lib/money";
 import { exampleSlip } from "@/lib/sample";
@@ -14,15 +14,16 @@ import {
   type PtPreset,
 } from "@/lib/statutory";
 
-const inputClass =
-  "mt-1 h-12 w-full rounded-lg border border-[#cfcabc] bg-white px-3 text-base text-ink outline-none focus:border-navy";
+const inputClass = "field";
 
-export function SalarySlipMaker() {
+export function SalarySlipMaker({ intro }: { intro?: ReactNode }) {
   const [slip, setSlip] = useState<SalaryInput>(exampleSlip);
   const [authorised, setAuthorised] = useState(false);
   const [busy, setBusy] = useState<"pdf" | "xlsx" | "docx" | null>(null);
   const [error, setError] = useState("");
   const [fileNote, setFileNote] = useState("");
+  const [logoName, setLogoName] = useState("");
+  const [signatureName, setSignatureName] = useState("");
   const view = useMemo(() => presentSlip(slip), [slip]);
   const dayWarning = attendanceWarning(slip.workingDays, slip.daysPaid, slip.lopDays);
   const ptSuggestion =
@@ -64,37 +65,52 @@ export function SalarySlipMaker() {
   }
 
   async function onImage(file: File | undefined, field: "logoDataUrl" | "signatureDataUrl") {
-    if (!file) return;
+    if (!file) return false;
     if (!/^image\/(png|jpeg)$/.test(file.type)) {
       setFileNote("Use a PNG or JPEG.");
-      return;
+      return false;
     }
     if (file.size > 1024 * 1024) {
       setFileNote("Use an image under 1 MB.");
-      return;
+      return false;
     }
     const dataUrl = await readFile(file);
     setFileNote("");
     patch({ [field]: dataUrl });
+    return true;
   }
 
   return (
     <form
-      className="mt-6 pb-40 lg:pb-0"
+      className="pb-36 lg:pb-0"
       autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
         void download("pdf");
       }}
     >
-      <p className="text-sm text-muted">
-        An example is filled in so you can see the slip. Replace it with your own payroll figures. Nothing is saved,
-        and nothing is uploaded.
-      </p>
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,440px)]">
-        <div className="min-w-0 space-y-6 pb-36 lg:pb-0">
-          <fieldset className="rounded-xl border border-line bg-white p-4">
-            <legend className="px-1 text-base font-semibold">Company</legend>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,440px)]">
+        <div className="min-w-0 space-y-5">
+          {intro}
+          <div className="lg:hidden">
+            <details className="rounded-2xl border border-line bg-white shadow-card">
+              <summary className="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-semibold">
+                <span>Preview slip</span>
+                <span className="tabular-nums text-accent">₹ {formatInr(view.net)}</span>
+              </summary>
+              <div className="border-t border-line p-3">
+                <SlipPreview slip={view} />
+              </div>
+            </details>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-tint px-2.5 py-1 text-xs font-semibold text-accent">Sample figures</span>
+            <p className="text-sm text-muted">Replace them with your payroll. Nothing is saved or uploaded.</p>
+          </div>
+          <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
+            <legend className="px-1 text-base font-semibold">
+              <Step n="1" /> Company
+            </legend>
             <label className="mt-3 block text-sm font-medium">
               Company name
               <input
@@ -106,31 +122,33 @@ export function SalarySlipMaker() {
             <label className="mt-3 block text-sm font-medium">
               Address
               <textarea
-                className="mt-1 min-h-24 w-full rounded-lg border border-[#cfcabc] bg-white px-3 py-2 text-base outline-none focus:border-navy"
+                className="field"
                 value={slip.companyAddress}
                 onChange={(event) => patch({ companyAddress: event.target.value })}
               />
             </label>
-            <label className="mt-3 block text-sm font-medium">
-              Logo (PNG or JPEG)
-              <input
-                className="mt-1 block w-full text-base"
-                type="file"
-                accept="image/png,image/jpeg"
-                aria-label="Company logo"
-                onChange={(event) => void onImage(event.target.files?.[0], "logoDataUrl")}
-              />
-            </label>
-            {slip.logoDataUrl ? (
-              <button type="button" className="mt-2 text-sm text-navy underline" onClick={() => patch({ logoDataUrl: null })}>
-                Remove logo
-              </button>
-            ) : null}
+            <ImageDrop
+              title="Upload logo"
+              hint="PNG or JPG, under 1 MB"
+              inputLabel="Company logo"
+              fileName={logoName}
+              onFile={(file) => {
+                void onImage(file, "logoDataUrl").then((ok) => {
+                  if (ok && file) setLogoName(file.name);
+                });
+              }}
+              onClear={() => {
+                setLogoName("");
+                patch({ logoDataUrl: null });
+              }}
+            />
             {fileNote ? <p className="mt-2 text-sm text-amber-900">{fileNote}</p> : null}
           </fieldset>
 
-          <fieldset className="rounded-xl border border-line bg-white p-4">
-            <legend className="px-1 text-base font-semibold">Employee</legend>
+          <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
+            <legend className="px-1 text-base font-semibold">
+              <Step n="2" /> Employee
+            </legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Text label="Employee name" value={slip.employeeName} onChange={(employeeName) => patch({ employeeName })} />
               <Text label="Employee ID" value={slip.employeeId} onChange={(employeeId) => patch({ employeeId })} />
@@ -147,7 +165,7 @@ export function SalarySlipMaker() {
             </div>
           </fieldset>
 
-          <fieldset className="rounded-xl border border-line bg-white p-4">
+          <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
             <legend className="px-1 text-base font-semibold">Pay period and attendance</legend>
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <label className="block text-sm font-medium">
@@ -177,6 +195,7 @@ export function SalarySlipMaker() {
           </fieldset>
 
           <LineEditor
+            step="3"
             title="Earnings"
             lines={slip.earnings}
             shown={view.earnings}
@@ -209,8 +228,10 @@ export function SalarySlipMaker() {
             addLabel="Add an earning"
           />
 
-          <fieldset className="rounded-xl border border-line bg-white p-4">
-            <legend className="px-1 text-base font-semibold">Deductions</legend>
+          <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
+            <legend className="px-1 text-base font-semibold">
+              <Step n="4" /> Deductions
+            </legend>
             <div className="mt-3 space-y-3 rounded-lg bg-paper p-3 text-sm leading-6">
               <label className="flex items-start gap-2">
                 <input
@@ -233,7 +254,7 @@ export function SalarySlipMaker() {
                 </label>
                 <input
                   aria-label="PF wage cap"
-                  className="h-12 w-32 rounded-lg border border-[#cfcabc] px-3 text-base"
+                  className="field mt-0 w-32"
                   type="number"
                   min={0}
                   step="1"
@@ -345,7 +366,7 @@ export function SalarySlipMaker() {
             </div>
           </fieldset>
 
-          <label className="flex items-start gap-2 rounded-xl border border-line bg-white p-4 text-sm">
+          <label className="flex items-start gap-2 rounded-2xl border border-line bg-white p-4 text-sm shadow-card">
             <input
               type="checkbox"
               className="mt-1 h-4 w-4"
@@ -355,7 +376,7 @@ export function SalarySlipMaker() {
             <span>Show year-to-date amounts. Type the cumulative figures from your payroll register.</span>
           </label>
 
-          <details className="rounded-xl border border-line bg-white p-4">
+          <details className="rounded-2xl border border-line bg-white p-4 shadow-card">
             <summary className="cursor-pointer text-base font-semibold">More details and signatory</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Text label="ESIC / IP number" value={slip.esic} onChange={(esic) => patch({ esic })} />
@@ -370,20 +391,31 @@ export function SalarySlipMaker() {
                 onChange={(signatoryTitle) => patch({ signatoryTitle })}
               />
             </div>
-            <label className="mt-3 block text-sm font-medium">
-              Signature (PNG or JPEG, optional)
-              <input
-                className="mt-1 block w-full text-base"
-                type="file"
-                accept="image/png,image/jpeg"
-                aria-label="Signatory signature"
-                onChange={(event) => void onImage(event.target.files?.[0], "signatureDataUrl")}
-              />
-            </label>
+            <ImageDrop
+              title="Upload signature"
+              hint="PNG or JPG, optional, under 1 MB"
+              inputLabel="Signatory signature"
+              fileName={signatureName}
+              onFile={(file) => {
+                void onImage(file, "signatureDataUrl").then((ok) => {
+                  if (ok && file) setSignatureName(file.name);
+                });
+              }}
+              onClear={() => {
+                setSignatureName("");
+                patch({ signatureDataUrl: null });
+              }}
+            />
           </details>
 
-          <div className="rounded-xl border border-line bg-white p-4">
-            <label id="authorise" className="flex items-start gap-2 text-sm leading-6">
+          <div className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
+            <p className="text-base font-semibold">
+              <Step n="5" /> Download
+            </p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              The PDF, Word and Excel files are created on this device. We do not receive the slip.
+            </p>
+            <label id="authorise" className="mt-3 flex items-start gap-2 text-sm leading-6">
               <input
                 type="checkbox"
                 className="mt-1 h-4 w-4"
@@ -405,17 +437,22 @@ export function SalarySlipMaker() {
             ) : null}
             <div
               data-testid="download-bar"
-              className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white p-3 shadow-[0_-6px_20px_rgba(28,25,23,0.08)] lg:static lg:z-auto lg:mt-4 lg:rounded-xl lg:border lg:shadow-none"
+              className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 shadow-[0_-8px_24px_rgba(18,32,43,0.08)] backdrop-blur lg:static lg:z-auto lg:mt-4 lg:rounded-2xl lg:border lg:bg-tint/50 lg:shadow-none"
             >
               <div className="flex items-center gap-3">
-                <p className="min-w-0 text-sm">
-                  <span className="block text-xs text-muted">Net pay</span>
-                  <span className="block truncate font-semibold tabular-nums">₹ {formatInr(view.net)}</span>
+                <p className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted">Net pay</span>
+                  <span className="block truncate text-base font-semibold tabular-nums text-accent" data-testid="net-pay">
+                    ₹ {formatInr(view.net)}
+                  </span>
+                  <span className="block max-w-[12rem] truncate text-xs text-muted" data-testid="net-words">
+                    {view.words}
+                  </span>
                 </p>
                 <button
                   type="submit"
                   data-testid="download-pdf"
-                  className="ml-auto h-12 shrink-0 rounded-lg bg-navy px-4 font-semibold text-white"
+                  className="ml-auto h-12 shrink-0 rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accentdark"
                 >
                   {busy === "pdf" ? "Preparing…" : "Download PDF"}
                 </button>
@@ -424,7 +461,7 @@ export function SalarySlipMaker() {
                 <button
                   type="button"
                   data-testid="download-xlsx"
-                  className="h-11 flex-1 rounded-lg border border-navy text-sm font-semibold text-navy"
+                  className="h-11 flex-1 rounded-xl border border-accent text-sm font-semibold text-accent"
                   onClick={() => void download("xlsx")}
                 >
                   {busy === "xlsx" ? "Preparing…" : "Excel"}
@@ -432,7 +469,7 @@ export function SalarySlipMaker() {
                 <button
                   type="button"
                   data-testid="download-docx"
-                  className="h-11 flex-1 rounded-lg border border-navy text-sm font-semibold text-navy"
+                  className="h-11 flex-1 rounded-xl border border-accent text-sm font-semibold text-accent"
                   onClick={() => void download("docx")}
                 >
                   {busy === "docx" ? "Preparing…" : "Word"}
@@ -442,7 +479,8 @@ export function SalarySlipMaker() {
           </div>
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-4">
+        <div className="hidden min-w-0 self-start lg:sticky lg:top-20 lg:block">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Live payslip</p>
           <SlipPreview slip={view} />
         </div>
       </div>
@@ -493,7 +531,96 @@ function NumberField({
   );
 }
 
+function ImageDrop({
+  title,
+  hint,
+  inputLabel,
+  fileName,
+  onFile,
+  onClear,
+}: {
+  title: string;
+  hint: string;
+  inputLabel: string;
+  fileName: string;
+  onFile: (file: File | undefined) => void;
+  onClear: () => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div
+      className="mt-4"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        onFile(event.dataTransfer.files?.[0]);
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg"
+        tabIndex={-1}
+        aria-label={inputLabel}
+        className="sr-only"
+        onChange={(event) => onFile(event.target.files?.[0])}
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-accent/40 bg-tint/50 px-4 py-3 text-left hover:border-accent"
+      >
+        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-accent">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M9 12.5V4.5M9 4.5 6.2 7.3M9 4.5l2.8 2.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.5 12.5v1.2A1.3 1.3 0 0 0 4.8 15h8.4a1.3 1.3 0 0 0 1.3-1.3v-1.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span>
+          <span className="block text-sm font-semibold text-ink">{title}</span>
+          <span className="block text-xs text-muted">{hint}</span>
+        </span>
+      </button>
+      {fileName ? (
+        <p className="mt-2 flex items-center justify-between gap-3 text-sm">
+          <span className="min-w-0 truncate text-ink">{fileName}</span>
+          <button
+            type="button"
+            className="shrink-0 font-semibold text-accent"
+            onClick={() => {
+              if (inputRef.current) inputRef.current.value = "";
+              onClear();
+            }}
+          >
+            Remove
+          </button>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Step({ n }: { n: string }) {
+  return (
+    <span className="mr-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-tint px-1.5 text-xs font-semibold text-accent">
+      {n}
+    </span>
+  );
+}
+
+function MoneyInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true">
+        ₹
+      </span>
+      <input {...props} className={`${inputClass} pl-7 text-right tabular-nums`} />
+    </div>
+  );
+}
+
 function LineEditor({
+  step,
   title,
   lines,
   shown,
@@ -506,6 +633,7 @@ function LineEditor({
   addLabel,
   bare,
 }: {
+  step?: string;
   title: string;
   lines: PayLine[];
   shown: { amount: number; ytd: number }[];
@@ -532,8 +660,7 @@ function LineEditor({
           ) : (
             <span className="text-sm font-medium">{line.label}</span>
           )}
-          <input
-            className={`${inputClass} text-right tabular-nums`}
+          <MoneyInput
             type="number"
             inputMode="decimal"
             step="0.01"
@@ -562,15 +689,18 @@ function LineEditor({
           ) : null}
         </div>
       ))}
-      <button type="button" className="text-sm font-semibold text-navy underline" onClick={onAdd}>
-        {addLabel}
+      <button type="button" className="mt-1 text-sm font-semibold text-accent" onClick={onAdd}>
+        + {addLabel}
       </button>
     </div>
   );
   if (bare) return body;
   return (
-    <fieldset className="rounded-xl border border-line bg-white p-4">
-      <legend className="px-1 text-base font-semibold">{title}</legend>
+    <fieldset className="rounded-2xl border border-line bg-white p-4 shadow-card sm:p-5">
+      <legend className="px-1 text-base font-semibold">
+        {step ? <Step n={step} /> : null}
+        {title}
+      </legend>
       <div className="mt-3">{body}</div>
     </fieldset>
   );

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DownloadCard } from "@/components/DownloadCard";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { pageMeta } from "@/lib/seo";
 
 const crumbs = [
@@ -37,22 +38,18 @@ export const metadata = pageMeta(
 
 export default function WordFormatPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Salary slip format in Word</h1>
-      <p className="mt-3 text-lg leading-7 text-muted">
-        An A4 .docx with the company block, the employee, earnings, deductions, net pay and a signatory line. Open it
-        in Word or LibreOffice Writer and replace the sample.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a className="inline-flex h-12 items-center rounded-lg bg-navy px-4 font-semibold text-white" href="/downloads/salary-slip-format.docx" download>
-          Download the filled Word slip
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-format-simple.docx" download>
-          Download a blank Word slip
-        </a>
+      <PageHero
+        crumbs={crumbs}
+        title="Salary slip format in Word"
+        lede="An A4 .docx with the company block, the employee, earnings, deductions, net pay and a signatory line. Open it in Word or LibreOffice Writer and replace the sample."
+      />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <DownloadCard href="/downloads/salary-slip-format.docx" ext="DOCX" title="Filled Word slip" note="March 2026 sample you can edit" />
+        <DownloadCard href="/downloads/salary-slip-format-simple.docx" ext="DOCX" title="Blank Word slip" note="Labels only, ready for your figures" />
       </div>
       <article className="mt-8 space-y-3 text-[17px] leading-7">
         <p>
@@ -82,6 +79,7 @@ export default function WordFormatPage() {
       </article>
       <MakerCta>Make a salary slip</MakerCta>
       <FaqList items={faqs} />
+      </div>
     </main>
   );
 }

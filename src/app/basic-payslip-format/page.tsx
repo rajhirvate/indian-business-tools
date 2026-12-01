@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DownloadCard } from "@/components/DownloadCard";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { pageMeta } from "@/lib/seo";
 
 const crumbs = [
@@ -33,21 +34,18 @@ export const metadata = pageMeta(
 
 export default function BasicPayslipPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Basic payslip format</h1>
-      <p className="mt-3 text-lg leading-7 text-muted">
-        Fewer lines, still a proper net in words. For a tiny team that does not want a full statutory worksheet.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a className="inline-flex h-12 items-center rounded-lg bg-navy px-4 font-semibold text-white" href="/downloads/salary-slip-format-simple.xlsx" download>
-          Basic Excel
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-format-simple.docx" download>
-          Basic Word
-        </a>
+      <PageHero
+        crumbs={crumbs}
+        title="Basic payslip format"
+        lede="Fewer lines, still a proper net in words. For a tiny team that does not want a full statutory worksheet."
+      />
+      <div className="mx-auto max-w-prose px-4 py-8">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <DownloadCard href="/downloads/salary-slip-format-simple.xlsx" ext="XLSX" title="Basic Excel" note="SUM, net pay and amount in words" />
+        <DownloadCard href="/downloads/salary-slip-format-simple.docx" ext="DOCX" title="Basic Word" note="A short table you can edit" />
       </div>
       <article className="mt-8 space-y-3 text-[17px] leading-7">
         <p>
@@ -70,6 +68,7 @@ export default function BasicPayslipPage() {
       </article>
       <MakerCta>Make a salary slip</MakerCta>
       <FaqList items={faqs} />
+      </div>
     </main>
   );
 }

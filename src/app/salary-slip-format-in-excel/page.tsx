@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DownloadCard } from "@/components/DownloadCard";
 import { FaqList } from "@/components/FaqList";
 import { JsonLd, breadcrumbLd, faqLd } from "@/components/JsonLd";
 import { MakerCta } from "@/components/MakerCta";
+import { PageHero } from "@/components/PageHero";
 import { SalarySlipMaker } from "@/components/SalarySlipMaker";
 import { pageMeta } from "@/lib/seo";
 import { SIMPLE_FORMULAS, STANDARD_FORMULAS } from "@/lib/sheetFormulas";
@@ -43,33 +44,27 @@ export const metadata = pageMeta(
 
 export default function ExcelFormatPage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <main>
       <JsonLd data={breadcrumbLd(crumbs)} />
       <JsonLd data={faqLd(faqs)} />
-      <Breadcrumbs items={crumbs} />
-      <h1 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">
-        Salary slip format in Excel
-      </h1>
-      <p className="mt-3 max-w-3xl text-lg leading-7 text-muted">
-        A real .xlsx file. Totals, net pay and the amount in words are formulas. The sample month is March 2026. Blue
-        cells are inputs.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <a className="inline-flex h-12 items-center rounded-lg bg-navy px-4 font-semibold text-white" href="/downloads/salary-slip-format-india.xlsx" download>
-          Download standard Excel
-        </a>
-        <a className="inline-flex h-12 items-center rounded-lg border border-navy px-4 font-semibold text-navy" href="/downloads/salary-slip-format-simple.xlsx" download>
-          Download basic Excel
-        </a>
+      <PageHero
+        crumbs={crumbs}
+        title="Salary slip format in Excel"
+        lede="A real .xlsx file. Totals, net pay and the amount in words are formulas. The sample month is March 2026. Blue cells are inputs."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <DownloadCard href="/downloads/salary-slip-format-india.xlsx" ext="XLSX" title="Standard Excel format" note="SUM, net pay and live amount in words" />
+        <DownloadCard href="/downloads/salary-slip-format-simple.xlsx" ext="XLSX" title="Basic Excel format" note="Fewer lines. Totals and words are formulas" />
       </div>
-      <section className="mt-8 max-w-3xl">
+      <section className="mt-8 max-w-prose">
         <h2 className="text-2xl font-semibold">Formulas in the standard file</h2>
         <p className="mt-2 text-[17px] leading-7">
           Gross earnings use <code>=SUM(B13:B18)</code>. Total deductions use <code>=SUM(E13:E18)</code>. Net pay is{" "}
           <code>=ROUND(B19-E19,2)</code>. The words are not typed. The cell is <code>=Calc!B20</code>.
         </p>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="sheet-table w-full text-sm">
             <thead>
               <tr className="border-b border-line">
                 <th className="py-2 pr-3">Result</th>
@@ -114,12 +109,13 @@ export default function ExcelFormatPage() {
       <SalarySlipMaker />
       <div className="max-w-3xl">
         <p className="mt-8 text-[17px] leading-7">
-          See also the <Link className="text-navy underline" href="/salary-slip-format">full format</Link>, the{" "}
-          <Link className="text-navy underline" href="/basic-payslip-format">basic payslip</Link>, and the{" "}
-          <Link className="text-navy underline" href="/gst-calculator">GST calculator</Link>.
+          See also the           <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/salary-slip-format">full format</Link>, the{" "}
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/basic-payslip-format">basic payslip</Link>, and the{" "}
+          <Link className="text-accent underline decoration-accent/30 underline-offset-4" href="/gst-calculator">GST calculator</Link>.
         </p>
         <MakerCta>Make a salary slip</MakerCta>
         <FaqList items={faqs} />
+      </div>
       </div>
     </main>
   );
